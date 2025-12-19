@@ -4,7 +4,7 @@ from rest_framework.response import Response
 from .serializers import UserSerializer
 from django.contrib.auth import authenticate
 
-# Signup
+# Signup view
 @api_view(['POST'])
 def signup(request):
     serializer = UserSerializer(data=request.data)
@@ -13,18 +13,27 @@ def signup(request):
         return Response({"message": "User created successfully"}, status=status.HTTP_201_CREATED)
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-# Login
+# Login view
 @api_view(['POST'])
 def login(request):
     username = request.data.get('username')
     password = request.data.get('password')
 
     user = authenticate(username=username, password=password)
-    if user:
-        return Response({"message": "Login successful"}, status=status.HTTP_200_OK)
-    return Response({"detail": "Invalid username or password"}, status=status.HTTP_400_BAD_REQUEST)
 
-# Logout
+    if user:
+        serializer = UserSerializer(user)
+        return Response({
+            "message": "Login successful",
+            "user": serializer.data
+        }, status=status.HTTP_200_OK)
+
+    return Response(
+        {"detail": "Invalid username or password"},
+        status=status.HTTP_400_BAD_REQUEST
+    )
+
+# Logout view
 @api_view(['POST'])
 def logout(request):
     if hasattr(request.user, 'auth_token'):
