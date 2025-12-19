@@ -23,3 +23,11 @@ def login(request):
     if user:
         return Response({"message": "Login successful"}, status=status.HTTP_200_OK)
     return Response({"detail": "Invalid username or password"}, status=status.HTTP_400_BAD_REQUEST)
+
+# Logout
+@api_view(['POST'])
+def logout(request):
+    if hasattr(request.user, 'auth_token'):
+        request.user.auth_token.delete()
+
+    return Response({"message": "Logged out successfully"}, status=status.HTTP_200_OK)
