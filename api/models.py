@@ -34,3 +34,28 @@ class User(AbstractBaseUser):
     @property
     def is_staff(self):
         return self.is_admin
+
+# Typing test model
+class TypingText(models.Model):
+    difficulty = models.CharField(max_length=20)
+    content = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.difficulty} text"
+
+# Typing result model
+class TypingResult(models.Model):
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="typing_results"
+    )
+    wpm = models.IntegerField()
+    accuracy = models.FloatField()
+    duration = models.IntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user.username} - {self.wpm} WPM"
+

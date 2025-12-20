@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import User
+from .models import User, TypingText, TypingResult
 
 class UserSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)
@@ -14,3 +14,16 @@ class UserSerializer(serializers.ModelSerializer):
             password=validated_data['password']
         )
         return user
+
+class TypingTextSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TypingText
+        fields = "__all__"
+
+class TypingResultSerializer(serializers.ModelSerializer):
+    username = serializers.CharField(source="user.username", read_only=True)
+
+    class Meta:
+        model = TypingResult
+        fields = ['id', 'username', 'wpm', 'accuracy', 'duration', 'created_at', 'user']
+
