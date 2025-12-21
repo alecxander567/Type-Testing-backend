@@ -25,5 +25,6 @@ class TypingResultSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = TypingResult
-        fields = ['id', 'username', 'wpm', 'accuracy', 'duration', 'created_at', 'user']
+        fields = ['id', 'username', 'wpm', 'accuracy', 'duration', 'difficulty', 'created_at', 'user']
+
 

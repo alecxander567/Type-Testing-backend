@@ -1,6 +1,13 @@
 from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager
 
+# Difficulty Enum
+DIFFICULTY_CHOICES = [
+    ("Easy", "Easy"),
+    ("Medium", "Medium"),
+    ("Hard", "Hard"),
+]
+
 # Custom User Manager
 class CustomUserManager(BaseUserManager):
     def create_user(self, username, password=None):
@@ -35,7 +42,7 @@ class User(AbstractBaseUser):
     def is_staff(self):
         return self.is_admin
 
-# Typing test model
+# Typing Test Model
 class TypingText(models.Model):
     difficulty = models.CharField(max_length=20)
     content = models.TextField()
@@ -44,7 +51,7 @@ class TypingText(models.Model):
     def __str__(self):
         return f"{self.difficulty} text"
 
-# Typing result model
+# Typing Result Model
 class TypingResult(models.Model):
     user = models.ForeignKey(
         User,
@@ -54,8 +61,11 @@ class TypingResult(models.Model):
     wpm = models.IntegerField()
     accuracy = models.FloatField()
     duration = models.IntegerField()
+    difficulty = models.CharField(
+        max_length=10, choices=DIFFICULTY_CHOICES, default="Easy"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.user.username} - {self.wpm} WPM"
+        return f"{self.user.username} - {self.wpm} WPM - {self.difficulty}"
 
