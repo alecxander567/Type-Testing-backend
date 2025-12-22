@@ -1,3 +1,4 @@
+from django.db.models import Max, Count
 from rest_framework import status
 import random
 from rest_framework.decorators import api_view
@@ -110,3 +111,67 @@ def clear_typing_history(request):
 
     TypingResult.objects.filter(user=user).delete()
     return Response({"message": "Typing history cleared."}, status=status.HTTP_200_OK)
+
+# User Profile Stats View
+@api_view(["GET"])
+def get_user_profile_stats(request):
+    username = request.query_params.get("username")
+    if not username:
+        return Response({"error": "Username is required"}, status=400)
+
+    try:
+        user = User.objects.get(username=username)
+    except User.DoesNotExist:
+        return Response({"error": "User not found"}, status=404)
+
+    results = TypingResult.objects.filter(user=user)
+
+    best_wpm = 0
+    best_accuracy = 0
+    preferred = {"difficulty": "N/A"}
+
+    if results.exists():
+        best_wpm = results.aggregate(Max("wpm"))["wpm__max"]
+        best_accuracy = results.aggregate(Max("accuracy"))["accuracy__max"]
+        preferred = (
+            results.values("difficulty")
+            .annotate(count=Count("difficulty"))
+            .order_by("-count")
+            .first()
+        )
+
+    profile_image = None
+    if hasattr(user, "profile_image") and user.profile_image:
+        profile_image = user.profile_image.url
+
+    return Response({
+        "best_wpm": best_wpm,
+        "best_accuracy": round(best_accuracy, 2),
+        "preferred_difficulty": preferred["difficulty"],
+        "profile_image": profile_image
+    })
+
+# User Profile Update View
+@api_view(["GET", "PUT"])
+def user_profile_info(request):
+    username = request.query_params.get("username")
+    if not username:
+        return Response({"error": "Username is required"}, status=400)
+
+    try:
+        user = User.objects.get(username=username)
+    except User.DoesNotExist:
+        return Response({"error": "User not found"}, status=404)
+
+    if request.method == "GET":
+        serializer = UserSerializer(user)
+        return Response(serializer.data)
+
+    if request.method == "PUT":
+        serializer = UserSerializer(user, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=400)
+    return None
+

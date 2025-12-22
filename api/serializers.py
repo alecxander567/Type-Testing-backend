@@ -6,14 +6,30 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ['id', 'username', 'password']
+        fields = ['id', 'username', 'password', 'profile_image', 'bio']
 
     def create(self, validated_data):
+        password = validated_data.pop('password', None)
         user = User.objects.create_user(
             username=validated_data['username'],
-            password=validated_data['password']
+            password=password
         )
+
+        user.profile_image = validated_data.get('profile_image', None)
+        user.bio = validated_data.get('bio', '')
+        user.save()
         return user
+
+    def update(self, instance, validated_data):
+        password = validated_data.pop('password', None)
+        if password:
+            instance.set_password(password)
+
+        instance.profile_image = validated_data.get('profile_image', instance.profile_image)
+        instance.bio = validated_data.get('bio', instance.bio)
+
+        instance.save()
+        return instance
 
 class TypingTextSerializer(serializers.ModelSerializer):
     class Meta:
@@ -26,5 +42,11 @@ class TypingResultSerializer(serializers.ModelSerializer):
     class Meta:
         model = TypingResult
         fields = ['id', 'username', 'wpm', 'accuracy', 'duration', 'difficulty', 'created_at', 'user']
+
+class UserProfileStatsSerializer(serializers.Serializer):
+    username = serializers.CharField()
+    best_wpm = serializers.IntegerField()
+    best_accuracy = serializers.FloatField()
+    preferred_difficulty = serializers.CharField()
 
 
